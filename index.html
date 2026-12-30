@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Физика · Новогодняя ёлка · Вариант 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b2118;
+  --ink-soft:#6f6254;
+  --gold:#e3b55c;
+  --green:#1f6b45;
+  --green-soft:#ddf4e8;
+  --red:#c62f28;
+  --violet:#5B4BE8;
+  --shadow:0 26px 70px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% 0%, #2a201b 0%, #15100e 52%, #0b0807 100%);
+  color:#f7ead8;
+  font-family:'Nunito','Segoe UI',Verdana,sans-serif;
+  font-weight:600;
+  font-size:17px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button,input,select{font-family:inherit;}
+.postcard{
+  position:relative;
+  max-width:1640px;
+  margin:0 auto;
+  padding:12px 14px 26px;
+}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:absolute;top:24px;left:24px;z-index:80;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  max-width:calc(100% - 48px);
+  pointer-events:none;
+}
+.hud-item{
+  pointer-events:auto;
+  display:flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:14px;
+  background:rgba(22,17,14,.68);
+  border:1px solid rgba(255,230,190,.22);
+  color:#f8ead6;font-size:13px;font-weight:800;
+  backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+  white-space:nowrap;
+}
+.hud-item b{color:#ffd978;font-weight:900;}
+.hud-item.title{letter-spacing:.2px;}
+.hud-item.reset{
+  border:0;cursor:pointer;padding:7px 11px;font-size:15px;color:#ffd978;
+}
+.hud-item.reset:hover{background:rgba(90,60,30,.8);}
+@media (max-width:700px){
+  .hud{top:14px;left:12px;gap:6px;max-width:calc(100% - 24px);}
+  .hud-item{padding:6px 9px;font-size:12px;border-radius:12px;}
+  .hud-item.title{display:none;}
+}
+
+/* ---------- СЦЕНА ---------- */
+.scene-scroll{
+  position:relative;
+  overflow-x:auto;overflow-y:hidden;
+  border-radius:34px;
+  background:#17110e;
+  border:1px solid rgba(255,225,180,.16);
+  box-shadow:var(--shadow);
+  scrollbar-color:#8a6238 #1c1410;
+}
+.scene-wrap{
+  position:relative;
+  width:100%;
+  min-width:1180px;
+  aspect-ratio:16/10;
+  background:#17110e;
+}
+#scene{display:block;width:100%;height:100%;}
+
+.caption{
+  text-align:center;color:#c9b79e;font-weight:700;font-size:14px;
+  margin:14px auto 0;max-width:900px;padding:0 12px;
+}
+.caption small{display:block;margin-top:4px;opacity:.72;font-size:12px;}
+
+/* ---------- SVG-АНИМАЦИИ ---------- */
+.flame{
+  transform-box:fill-box;transform-origin:50% 100%;
+  animation:flameFlicker 1.05s ease-in-out infinite;
+}
+.f2{animation-delay:-.32s;animation-duration:1.22s;}
+.f3{animation-delay:-.55s;animation-duration:1.38s;}
+.f4{animation-delay:-.18s;animation-duration:.95s;}
+@keyframes flameFlicker{
+  0%,100%{transform:scale(1,1) rotate(-1.2deg);opacity:.97;}
+  28%{transform:scale(.92,1.12) rotate(2deg);opacity:1;}
+  55%{transform:scale(1.08,.9) rotate(-2deg);opacity:.9;}
+  78%{transform:scale(.96,1.06) rotate(1deg);opacity:1;}
+}
+.fire-glow{
+  transform-box:fill-box;transform-origin:center;
+  animation:fireGlow 2.6s ease-in-out infinite;
+}
+@keyframes fireGlow{
+  0%,100%{opacity:.55;transform:scale(.95);}
+  50%{opacity:.92;transform:scale(1.08);}
+}
+.spark{animation:sparkRise 2.4s linear infinite;}
+@keyframes sparkRise{
+  0%{transform:translateY(0);opacity:0;}
+  15%{opacity:1;}
+  100%{transform:translateY(-120px);opacity:0;}
+}
+.candle-flame{
+  transform-box:fill-box;transform-origin:50% 100%;
+  animation:candleFlicker 1.25s ease-in-out infinite;
+}
+@keyframes candleFlicker{
+  0%,100%{transform:scale(1,1) rotate(-2deg);}
+  35%{transform:scale(.92,1.12) rotate(3deg);}
+  70%{transform:scale(1.06,.92) rotate(-1deg);}
+}
+.snow-dot{animation:snowFall var(--dur,8s) linear var(--delay,0s) infinite;}
+@keyframes snowFall{
+  0%{transform:translateY(0);opacity:0;}
+  10%{opacity:1;}
+  85%{opacity:.85;}
+  100%{transform:translateY(390px);opacity:0;}
+}
+
+/* гирлянда-лампочки */
+.garland-string{
+  fill:none;stroke:#2a2118;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;
+}
+.bulb-shape{
+  fill:#6a5a48;opacity:.52;
+  transition:fill .4s, opacity .4s, filter .4s;
+}
+.bulb-shine{opacity:.18;transition:opacity .4s;}
+#scene.complete .bulb-shape{
+  fill:var(--c);
+  opacity:1;
+  filter:drop-shadow(0 0 5px var(--c));
+  animation-duration:var(--dur,1.8s);
+  animation-delay:var(--d,0s);
+  animation-iteration-count:infinite;
+  animation-timing-function:linear;
+}
+#scene.complete .bulb-shape.tw-a{animation-name:bulbBlinkA;}
+#scene.complete .bulb-shape.tw-b{animation-name:bulbBlinkB;}
+#scene.complete .bulb-shape.tw-c{animation-name:bulbBlinkC;}
+#scene.complete .bulb-shine{opacity:.45;}
+
+@keyframes bulbBlinkA{
+  0%,14%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  14.01%,32%{opacity:.16;filter:none;}
+  32.01%,56%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  56.01%,66%{opacity:.16;filter:none;}
+  66.01%,84%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  84.01%,95%{opacity:.16;filter:none;}
+  95.01%,100%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+}
+@keyframes bulbBlinkB{
+  0%,10%{opacity:.16;filter:none;}
+  10.01%,26%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  26.01%,48%{opacity:.16;filter:none;}
+  48.01%,61%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  61.01%,78%{opacity:.16;filter:none;}
+  78.01%,92%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  92.01%,100%{opacity:.16;filter:none;}
+}
+@keyframes bulbBlinkC{
+  0%,22%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  22.01%,29%{opacity:.16;filter:none;}
+  29.01%,38%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  38.01%,62%{opacity:.16;filter:none;}
+  62.01%,74%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+  74.01%,89%{opacity:.16;filter:none;}
+  89.01%,100%{opacity:1;filter:drop-shadow(0 0 8px var(--c));}
+}
+
+/* звезда */
+.top-star{
+  transition:fill .6s, filter .6s, stroke .6s;
+  transform-box:fill-box;transform-origin:center;
+}
+.star-rays{
+  opacity:0;transition:opacity .7s;
+  transform-box:fill-box;transform-origin:center;
+}
+#scene.complete .top-star{
+  fill:url(#starOn);
+  stroke:#fff4b8;
+  filter:drop-shadow(0 0 18px rgba(255,214,92,.95)) drop-shadow(0 0 42px rgba(255,170,0,.75));
+  animation:starPulse 1.7s ease-in-out infinite;
+}
+#scene.complete .star-rays{
+  opacity:1;
+  animation:raysSpin 18s linear infinite;
+}
+@keyframes starPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+@keyframes raysSpin{to{transform:rotate(360deg);}}
+
+/* ---------- ШАРИКИ ---------- */
+.ornament{cursor:pointer;outline:none;}
+.ornament .ball-wrap{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform .18s ease, filter .25s ease;
+}
+.ornament:hover .ball-wrap{transform:scale(1.1);}
+.ornament:focus .ball-wrap{transform:scale(1.08);}
+.ornament .ball{transition:opacity .25s, filter .25s;}
+
+.ornament:not(.solved) .ball{
+  filter:grayscale(.8) sepia(.26) brightness(1.02) saturate(.34);
+  opacity:.84;
+}
+.ornament:not(.solved):hover .ball{
+  filter:grayscale(.6) sepia(.28) brightness(1.08) saturate(.55);
+  opacity:.96;
+}
+.ornament.solved .ball{
+  filter:none;
+  opacity:1;
+}
+.c-gold .num{fill:#4a3100;}
+
+/* ---------- МОДАЛКА ЗАДАЧИ ---------- */
+.task-modal{
+  position:fixed;inset:0;z-index:1000;display:none;place-items:center;padding:18px;
+  background:rgba(8,14,28,.68);backdrop-filter:blur(5px);
+}
+.task-modal.show{display:grid;animation:fadeIn .22s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.task-window{
+  position:relative;width:100%;max-width:800px;max-height:92vh;overflow:auto;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.85), transparent 32%),
+    linear-gradient(180deg,#fffdf8,#fff4e4);
+  color:var(--ink);
+  border:3px solid var(--gold);
+  border-radius:30px;
+  padding:26px 30px 24px;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);
+  animation:popIn .32s cubic-bezier(.2,1.25,.4,1);
+}
+@keyframes popIn{0%{transform:scale(.92);opacity:0;}70%{transform:scale(1.02);}100%{transform:scale(1);opacity:1;}}
+.modal-x{
+  position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;
+  border:0;background:#f6ead7;color:#8a5a20;font-size:28px;line-height:1;cursor:pointer;
+  transition:.15s;font-weight:700;
+}
+.modal-x:hover{background:#efdcc0;transform:rotate(90deg);}
+.task-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding-right:46px;}
+.task-code{
+  background:#fff0d2;color:#9a6412;border-radius:999px;padding:6px 14px;
+  font-weight:900;font-size:14px;letter-spacing:.6px;text-transform:uppercase;
+}
+.task-points{
+  background:var(--green-soft);color:var(--green);border-radius:999px;
+  padding:6px 14px;font-weight:900;font-size:14px;
+}
+.task-window h2{
+  font-size:clamp(24px,3.6vw,34px);line-height:1.08;margin:0 0 8px;
+  font-weight:900;letter-spacing:-.6px;color:#2a1d10;
+}
+.task-question{font-size:18px;font-weight:800;color:#3a2b1d;margin:8px 0 14px;line-height:1.45;}
+.diagram{
+  background:#f7fbff;border:1px solid #e2ebf7;border-radius:20px;
+  padding:10px;margin:8px 0 14px;display:none;place-items:center;
+}
+.diagram svg{max-width:100%;height:auto;display:block;}
+.options{display:grid;gap:9px;}
+.option{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:800;font-size:16px;color:var(--ink);
+  background:#fffdf8;border:2px solid #e6d6bd;border-radius:16px;
+  padding:11px 14px;cursor:pointer;transition:.15s;
+}
+.option:hover{border-color:var(--gold);transform:translateY(-1px);background:#fff9ee;}
+.option.sel{border-color:var(--green);background:#eefaf3;}
+.option .letter{
+  width:32px;height:32px;border-radius:50%;background:#f4e8d4;color:#8a5a20;
+  display:grid;place-items:center;font-weight:900;flex:none;font-size:14px;
+}
+.option.sel .letter{background:var(--green);color:#fff;}
+.numeric-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.numeric-row input{
+  font:inherit;font-size:24px;font-weight:900;color:#2a1d10;
+  background:#f8f1e6;border:2px solid #e3d2b8;border-radius:16px;
+  padding:12px 16px;width:220px;max-width:100%;outline:none;transition:.15s;
+}
+.numeric-row input:focus{border-color:var(--gold);background:#fff;}
+.unit{font-size:21px;font-weight:900;color:#9a6412;}
+.match-grid{display:grid;gap:10px;}
+.match-row{
+  display:grid;grid-template-columns:1fr 220px;gap:12px;align-items:center;
+  background:#fbf5ea;border:1px solid #eadbc4;border-radius:16px;padding:11px 13px;
+}
+.match-label{font-weight:800;font-size:15px;color:#332417;}
+.match-row select{
+  font:inherit;font-weight:800;font-size:15px;padding:9px 10px;border-radius:12px;
+  border:2px solid #e3d2b8;background:#fff;color:var(--ink);outline:none;
+}
+.feedback{margin-top:14px;border-radius:16px;padding:13px 15px;font-weight:800;display:none;font-size:15px;line-height:1.45;}
+.feedback.show{display:block;animation:floatUp .25s;}
+.feedback.good{background:#ddf4e8;color:#146341;border:1px solid #b6e4cb;}
+.feedback.bad{background:#ffe4df;color:#a92a1e;border:1px solid #f3c0b7;}
+@keyframes floatUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.solved-box{
+  background:#e6f8ef;border:1px solid #b6e4cb;border-radius:18px;padding:15px 17px;
+  color:#146341;font-weight:800;font-size:15px;line-height:1.45;
+}
+.solved-box span{font-weight:700;color:#2f6b53;}
+.task-actions{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;
+}
+.task-actions .spacer{flex:1;}
+.btn{
+  font:inherit;font-weight:900;font-size:16px;color:#fff;background:var(--red);
+  border:0;border-radius:14px;padding:12px 22px;cursor:pointer;
+  box-shadow:0 4px 0 #8e1c15;transition:.12s;
+}
+.btn:hover{filter:brightness(1.06);}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e1c15;}
+.btn.violet{background:var(--violet);box-shadow:0 4px 0 #4536C9;}
+.btn.mint{background:#2aa36f;box-shadow:0 4px 0 #17784f;}
+.btn.ghost{background:#fff6e8;color:#8a5a20;box-shadow:inset 0 0 0 2px #ead4b2;}
+.btn.ghost:active{transform:none;box-shadow:inset 0 0 0 2px #ead4b2;}
+.btn.sm{font-size:14px;padding:9px 15px;border-radius:12px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none;}
+
+/* подсказка-поповер */
+.hint-wrap{position:relative;display:inline-block;}
+.hint-btn{
+  font:inherit;font-weight:900;font-size:14px;color:#8a5a20;
+  background:#fff4df;border:2px solid #efd6ad;border-radius:999px;
+  padding:10px 16px;cursor:pointer;transition:.15s;
+}
+.hint-btn:hover{background:#ffeecf;border-color:var(--gold);}
+.hint-bubble{
+  display:none;position:absolute;bottom:calc(100% + 12px);left:0;z-index:30;
+  width:320px;max-width:min(320px,78vw);
+  background:#2a211c;color:#ffe9bd;border:1px solid rgba(255,207,120,.55);
+  border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4;
+  box-shadow:0 18px 44px rgba(0,0,0,.45);
+}
+.hint-bubble::after{
+  content:"";position:absolute;top:100%;left:28px;
+  border:8px solid transparent;border-top-color:#2a211c;
+}
+.hint-wrap:hover .hint-bubble,
+.hint-wrap.pinned .hint-bubble{display:block;animation:floatUp .18s;}
+
+/* ---------- ФЕЙЕРВЕРК ---------- */
+#celebration{
+  position:fixed;inset:0;z-index:2000;display:none;place-items:center;padding:20px;
+  background:rgba(5,12,28,.72);backdrop-filter:blur(4px);text-align:center;
+}
+#celebration.show{display:grid;animation:fadeIn .3s;}
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.ny-card{
+  position:relative;z-index:2;width:min(760px,100%);
+  background:rgba(16,30,58,.55);border:1px solid rgba(255,225,150,.38);
+  border-radius:36px;padding:34px 28px;color:#fff;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);
+  backdrop-filter:blur(6px);
+}
+.ny-title{
+  font-size:clamp(42px,8vw,86px);font-weight:900;line-height:1;
+  color:#FFE27A;text-shadow:0 0 34px rgba(255,210,80,.9),0 5px 0 rgba(0,0,0,.2);
+  letter-spacing:-2px;margin-bottom:12px;
+}
+.ny-sub{font-size:clamp(18px,2.6vw,24px);font-weight:800;color:#EAF6FF;margin-bottom:6px;}
+.ny-small{font-size:16px;color:#BBD9F7;font-weight:700;margin-bottom:22px;}
+
+/* ---------- ТОСТ ---------- */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);
+  background:#1a1410;color:#ffe6b8;border:1px solid rgba(255,207,120,.35);
+  padding:13px 22px;border-radius:999px;font-weight:800;z-index:2500;
+  transition:.35s;box-shadow:0 12px 30px rgba(0,0,0,.4);
+  max-width:calc(100vw - 32px);text-align:center;font-size:14px;
+}
+.toast.show{transform:translate(-50%,0);}
+@keyframes shake{10%,90%{transform:translateX(-3px);}20%,80%{transform:translateX(5px);}30%,50%,70%{transform:translateX(-7px);}40%,60%{transform:translateX(7px);}}
+.shake{animation:shake .45s;}
+@media (max-width:700px){
+  .task-window{padding:22px 17px 18px;border-radius:24px;}
+  .match-row{grid-template-columns:1fr;}
+  .task-actions .spacer{display:none;}
+  .task-actions .btn{flex:1;min-width:120px;}
+  .hint-bubble{left:auto;right:0;}
+  .hint-bubble::after{left:auto;right:28px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="postcard">
+  <div class="hud">
+    <div class="hud-item title">🎄 Физика · Вариант 1</div>
+    <div class="hud-item">✅ <b id="hudSolved">0</b>/18</div>
+    <div class="hud-item">⭐ <b id="hudScore">0</b></div>
+    <div class="hud-item" id="hudStar">🌟 Звезда ждёт</div>
+    <button class="hud-item reset" id="resetBtn" title="Сбросить прогресс">↺</button>
+  </div>
+
+  <div class="scene-scroll">
+    <div class="scene-wrap">
+      <svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="Новогодняя комната с ёлкой и камином">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#493c36"/>
+            <stop offset=".65" stop-color="#332925"/>
+            <stop offset="1" stop-color="#251d1a"/>
+          </linearGradient>
+          <pattern id="wallPattern" width="90" height="90" patternUnits="userSpaceOnUse">
+            <path d="M45 10 L80 45 L45 80 L10 45 Z" fill="none" stroke="#7c6b60" stroke-width="1.4"/>
+            <circle cx="45" cy="45" r="4" fill="#7c6b60"/>
+            <path d="M0 0 L18 18 M90 0 L72 18 M0 90 L18 72 M90 90 L72 72" stroke="#7c6b60" stroke-width="1"/>
+          </pattern>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5c3b22"/>
+            <stop offset=".5" stop-color="#462a17"/>
+            <stop offset="1" stop-color="#2b180d"/>
+          </linearGradient>
+          <linearGradient id="chimneyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#54453f"/>
+            <stop offset="1" stop-color="#372c28"/>
+          </linearGradient>
+          <linearGradient id="columnGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c8bda9"/>
+            <stop offset=".25" stop-color="#f2eadc"/>
+            <stop offset=".7" stop-color="#e6ddcd"/>
+            <stop offset="1" stop-color="#b9ad99"/>
+          </linearGradient>
+          <pattern id="bricks" width="76" height="38" patternUnits="userSpaceOnUse">
+            <rect width="76" height="38" fill="#8d7366"/>
+            <path d="M0 0 H76 M0 38 H76 M38 0 V19 M0 19 H38 M76 19 V38" stroke="#5d4b42" stroke-width="2.4"/>
+            <rect x="2" y="2" width="34" height="15" fill="#9b8072" opacity=".45"/>
+            <rect x="40" y="21" width="34" height="15" fill="#80685c" opacity=".5"/>
+          </pattern>
+          <linearGradient id="brickShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#000" stop-opacity=".35"/>
+            <stop offset=".25" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".45"/>
+          </linearGradient>
+          <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#07152f"/>
+            <stop offset=".55" stop-color="#102e5c"/>
+            <stop offset="1" stop-color="#1c467d"/>
+          </linearGradient>
+          <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".4"/>
+            <stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+          </linearGradient>
+          <linearGradient id="curtainGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#6b431b"/>
+            <stop offset=".18" stop-color="#a67432"/>
+            <stop offset=".42" stop-color="#70451d"/>
+            <stop offset=".65" stop-color="#b07c38"/>
+            <stop offset=".86" stop-color="#70451d"/>
+            <stop offset="1" stop-color="#4c2e12"/>
+          </linearGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4a2e18"/>
+            <stop offset=".45" stop-color="#7a4b27"/>
+            <stop offset="1" stop-color="#3a2211"/>
+          </linearGradient>
+          <linearGradient id="chairGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d23b34"/>
+            <stop offset=".55" stop-color="#a9211d"/>
+            <stop offset="1" stop-color="#771310"/>
+          </linearGradient>
+          <linearGradient id="chairWing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#bf2a24"/>
+            <stop offset="1" stop-color="#7e1411"/>
+          </linearGradient>
+          <linearGradient id="chairSeat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d94a42"/>
+            <stop offset="1" stop-color="#8e1714"/>
+          </linearGradient>
+          <pattern id="stripe" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="22" height="22" fill="#f4efe6"/>
+            <rect width="11" height="22" fill="#d92f28"/>
+          </pattern>
+          <radialGradient id="starOn" cx="50%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#fffbd6"/>
+            <stop offset=".35" stop-color="#ffe37a"/>
+            <stop offset=".75" stop-color="#f5b71d"/>
+            <stop offset="1" stop-color="#c98500"/>
+          </radialGradient>
+          <radialGradient id="fireInnerGlow" cx="50%" cy="70%" r="65%">
+            <stop offset="0" stop-color="#ffcf5a" stop-opacity=".9"/>
+            <stop offset=".5" stop-color="#ff7a1a" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ff4d00" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="fireGlowGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffd36a" stop-opacity=".85"/>
+            <stop offset=".55" stop-color="#ff8a1f" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#ff5a00" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="flameGrad1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff2a8"/>
+            <stop offset=".35" stop-color="#ffc02e"/>
+            <stop offset=".75" stop-color="#ff6a00"/>
+            <stop offset="1" stop-color="#c42c00"/>
+          </linearGradient>
+          <linearGradient id="flameGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe27a"/>
+            <stop offset=".5" stop-color="#ff8b1c"/>
+            <stop offset="1" stop-color="#c83200"/>
+          </linearGradient>
+          <linearGradient id="candleFlameGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff8c9"/>
+            <stop offset=".6" stop-color="#ffb42e"/>
+            <stop offset="1" stop-color="#ff6a00"/>
+          </linearGradient>
+          <radialGradient id="ballRed" cx="32%" cy="25%" r="75%">
+            <stop offset="0" stop-color="#ff9a8a"/>
+            <stop offset=".5" stop-color="#e52d2d"/>
+            <stop offset="1" stop-color="#8f0c0c"/>
+          </radialGradient>
+          <radialGradient id="ballBlue" cx="32%" cy="25%" r="75%">
+            <stop offset="0" stop-color="#8cc7ff"/>
+            <stop offset=".5" stop-color="#2477e8"/>
+            <stop offset="1" stop-color="#0b3d9b"/>
+          </radialGradient>
+          <radialGradient id="ballGold" cx="32%" cy="25%" r="75%">
+            <stop offset="0" stop-color="#fff0a6"/>
+            <stop offset=".5" stop-color="#f5b71d"/>
+            <stop offset="1" stop-color="#a76500"/>
+          </radialGradient>
+          <radialGradient id="ballPurple" cx="32%" cy="25%" r="75%">
+            <stop offset="0" stop-color="#d7b6ff"/>
+            <stop offset=".5" stop-color="#7b45e8"/>
+            <stop offset="1" stop-color="#3d1b91"/>
+          </radialGradient>
+          <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+            <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+          </radialGradient>
+          <clipPath id="clipWinL">
+            <rect x="98" y="178" width="274" height="372" rx="3"/>
+          </clipPath>
+          <clipPath id="clipWinR">
+            <rect x="1188" y="178" width="274" height="372" rx="3"/>
+          </clipPath>
+          <g id="snowflake" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85">
+            <line x1="0" y1="-12" x2="0" y2="12"/>
+            <line x1="-10.4" y1="-6" x2="10.4" y2="6"/>
+            <line x1="-10.4" y1="6" x2="10.4" y2="-6"/>
+            <path d="M0 -8 l-3.5 -3.5 M0 -8 l3.5 -3.5 M0 8 l-3.5 3.5 M0 8 l3.5 3.5
+                     M-6 -3.5 l-3.5 0 M-6 -3.5 l-1.8 -3.2 M6 3.5 l3.5 0 M6 3.5 l1.8 3.2
+                     M6 -3.5 l3.5 0 M6 -3.5 l1.8 -3.2 M-6 3.5 l-3.5 0 M-6 3.5 l-1.8 3.2"/>
+          </g>
+        </defs>
+
+        <!-- СТЕНА -->
+        <rect width="1600" height="1000" fill="url(#wallGrad)"/>
+        <rect width="1600" height="820" fill="url(#wallPattern)" opacity=".16"/>
+
+        <!-- ЛЕВОЕ ОКНО -->
+        <g id="windowLeft">
+          <rect x="68" y="142" width="334" height="446" rx="7" fill="#3d2e25" stroke="#211712" stroke-width="8"/>
+          <g clip-path="url(#clipWinL)">
+            <rect x="98" y="178" width="274" height="372" fill="url(#nightSky)"/>
+            <g fill="#dff0ff" opacity=".85">
+              <circle cx="130" cy="210" r="1.6"/><circle cx="180" cy="238" r="1.2"/>
+              <circle cx="260" cy="205" r="1.7"/><circle cx="330" cy="245" r="1.3"/>
+              <circle cx="150" cy="300" r="1.2"/><circle cx="300" cy="290" r="1.5"/>
+            </g>
+            <path d="M98 500 Q155 460 210 492 Q265 455 320 488 Q350 472 372 486 L372 550 L98 550 Z"
+                  fill="#1b3458"/>
+            <path d="M98 512 Q160 480 220 506 Q280 478 340 504 Q360 496 372 502 L372 550 L98 550 Z"
+                  fill="#b9d7f5" opacity=".75"/>
+            <g fill="#0c203d">
+              <path d="M135 512 L148 472 L161 512 Z"/>
+              <path d="M160 515 L175 465 L190 515 Z"/>
+              <path d="M300 512 L316 458 L332 512 Z"/>
+              <path d="M325 515 L338 478 L351 515 Z"/>
+            </g>
+            <g id="snowL"></g>
+            <rect x="98" y="178" width="274" height="372" fill="url(#glassShine)"/>
+          </g>
+          <rect x="98" y="178" width="274" height="372" fill="none" stroke="#d9cbb8" stroke-width="5"/>
+          <line x1="235" y1="178" x2="235" y2="550" stroke="#d9cbb8" stroke-width="5"/>
+          <line x1="98" y1="360" x2="372" y2="360" stroke="#d9cbb8" stroke-width="5"/>
+          <rect x="84" y="548" width="302" height="15" rx="4" fill="#d9cbb8"/>
+          <path d="M54 138 H416 V184 Q235 210 54 184 Z" fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <path d="M54 184 C90 250 52 410 78 574 L136 574 C110 410 152 250 116 184 Z"
+                fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <path d="M416 184 C380 250 418 410 392 574 L334 574 C360 410 318 250 354 184 Z"
+                fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <g opacity=".9">
+            <use href="#snowflake" transform="translate(100 160) scale(.65)"/>
+            <use href="#snowflake" transform="translate(170 164) scale(.55)"/>
+            <use href="#snowflake" transform="translate(240 166) scale(.62)"/>
+            <use href="#snowflake" transform="translate(310 164) scale(.55)"/>
+            <use href="#snowflake" transform="translate(370 160) scale(.65)"/>
+          </g>
+        </g>
+
+        <!-- ПРАВОЕ ОКНО -->
+        <g id="windowRight">
+          <rect x="1158" y="142" width="334" height="446" rx="7" fill="#3d2e25" stroke="#211712" stroke-width="8"/>
+          <g clip-path="url(#clipWinR)">
+            <rect x="1188" y="178" width="274" height="372" fill="url(#nightSky)"/>
+            <g fill="#dff0ff" opacity=".9">
+              <circle cx="1220" cy="215" r="1.6"/><circle cx="1280" cy="242" r="1.2"/>
+              <circle cx="1355" cy="206" r="1.8"/><circle cx="1420" cy="250" r="1.3"/>
+              <circle cx="1240" cy="305" r="1.3"/><circle cx="1400" cy="295" r="1.5"/>
+              <circle cx="1330" cy="270" r="1.2"/><circle cx="1450" cy="330" r="1.2"/>
+            </g>
+            <path d="M1188 505 Q1245 462 1300 495 Q1355 458 1410 490 Q1445 472 1462 488 L1462 550 L1188 550 Z"
+                  fill="#1b3458"/>
+            <path d="M1188 516 Q1250 482 1310 508 Q1370 480 1430 506 Q1450 498 1462 504 L1462 550 L1188 550 Z"
+                  fill="#b9d7f5" opacity=".78"/>
+            <g fill="#0c203d">
+              <path d="M1225 516 L1238 474 L1251 516 Z"/>
+              <path d="M1250 518 L1265 466 L1280 518 Z"/>
+              <path d="M1390 516 L1406 460 L1422 516 Z"/>
+              <path d="M1415 518 L1428 480 L1441 518 Z"/>
+            </g>
+            <g id="snowR"></g>
+            <rect x="1188" y="178" width="274" height="372" fill="url(#glassShine)"/>
+          </g>
+          <rect x="1188" y="178" width="274" height="372" fill="none" stroke="#d9cbb8" stroke-width="5"/>
+          <line x1="1325" y1="178" x2="1325" y2="550" stroke="#d9cbb8" stroke-width="5"/>
+          <line x1="1188" y1="360" x2="1462" y2="360" stroke="#d9cbb8" stroke-width="5"/>
+          <rect x="1174" y="548" width="302" height="15" rx="4" fill="#d9cbb8"/>
+          <path d="M1144 138 H1506 V184 Q1325 210 1144 184 Z" fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <path d="M1144 184 C1180 250 1142 410 1168 574 L1226 574 C1200 410 1242 250 1206 184 Z"
+                fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <path d="M1506 184 C1470 250 1508 410 1482 574 L1424 574 C1450 410 1408 250 1444 184 Z"
+                fill="url(#curtainGrad)" stroke="#3f2811" stroke-width="2"/>
+          <g opacity=".9">
+            <use href="#snowflake" transform="translate(1190 160) scale(.65)"/>
+            <use href="#snowflake" transform="translate(1260 164) scale(.55)"/>
+            <use href="#snowflake" transform="translate(1330 166) scale(.62)"/>
+            <use href="#snowflake" transform="translate(1400 164) scale(.55)"/>
+            <use href="#snowflake" transform="translate(1460 160) scale(.65)"/>
+          </g>
+        </g>
+
+        <!-- ПОЛ -->
+        <rect x="0" y="792" width="1600" height="208" fill="url(#floorGrad)"/>
+        <g stroke="#2b180d" stroke-width="3" opacity=".55">
+          <line x1="0" y1="850" x2="1600" y2="850"/>
+          <line x1="0" y1="915" x2="1600" y2="915"/>
+          <line x1="200" y1="792" x2="120" y2="1000"/>
+          <line x1="520" y1="792" x2="480" y2="1000"/>
+          <line x1="820" y1="792" x2="810" y2="1000"/>
+          <line x1="1120" y1="792" x2="1150" y2="1000"/>
+          <line x1="1420" y1="792" x2="1490" y2="1000"/>
+        </g>
+        <ellipse cx="800" cy="928" rx="590" ry="76" fill="#223424" opacity=".9"/>
+        <ellipse cx="800" cy="928" rx="560" ry="64" fill="none" stroke="#405c3f" stroke-width="6" opacity=".7"/>
+
+        <!-- КАМИН -->
+        <g id="fireplace">
+          <rect x="500" y="38" width="600" height="776" fill="url(#chimneyGrad)"/>
+          <rect x="488" y="38" width="16" height="776" fill="#2e241f" opacity=".65"/>
+          <rect x="1096" y="38" width="16" height="776" fill="#2e241f" opacity=".65"/>
+          <rect x="470" y="292" width="660" height="32" rx="7" fill="#f0e8da" stroke="#b9ad99" stroke-width="3"/>
+          <rect x="470" y="296" width="660" height="6" rx="3" fill="#fffaf0" opacity=".8"/>
+          <rect x="485" y="324" width="630" height="16" fill="#d6cbb8"/>
+          <rect x="500" y="340" width="600" height="12" fill="#b9ad99"/>
+          <rect x="512" y="352" width="86" height="450" fill="url(#columnGrad)" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="530" y="384" width="50" height="382" rx="4" fill="#d9cebb" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="1002" y="352" width="86" height="450" fill="url(#columnGrad)" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="1020" y="384" width="50" height="382" rx="4" fill="#d9cebb" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="498" y="792" width="114" height="28" rx="4" fill="#e4dbcb" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="988" y="792" width="114" height="28" rx="4" fill="#e4dbcb" stroke="#b8ab96" stroke-width="2"/>
+          <rect x="598" y="398" width="404" height="400" fill="url(#bricks)"/>
+          <rect x="598" y="398" width="404" height="400" fill="url(#brickShade)"/>
+          <path d="M620 798 V600 Q620 520 700 508 H900 Q980 520 980 600 V798"
+                fill="none" stroke="#d8c9b3" stroke-width="18" stroke-linecap="round"/>
+          <path d="M650 798 V600 Q650 532 720 520 H880 Q950 532 950 600 V798 Z"
+                fill="#160f0c" stroke="#3d2e26" stroke-width="8"/>
+          <ellipse cx="800" cy="690" rx="155" ry="125" fill="url(#fireInnerGlow)" opacity=".85"/>
+
+          <g id="fire" transform="translate(800,770)">
+            <ellipse class="fire-glow" cx="0" cy="-70" rx="180" ry="135" fill="url(#fireGlowGrad)"/>
+            <g fill="#3a2414">
+              <rect x="-95" y="-10" width="190" height="24" rx="12" transform="rotate(-3)"/>
+              <rect x="-70" y="-26" width="140" height="22" rx="11" transform="rotate(5)" fill="#4b2e19"/>
+              <ellipse cx="-58" cy="-12" rx="26" ry="15" fill="#5d3a20"/>
+              <ellipse cx="62" cy="-10" rx="26" ry="15" fill="#4b2e19"/>
+            </g>
+            <g class="flames">
+              <path class="flame f1" d="M0 0 C-48 -42 -36 -108 0 -155 C36 -108 48 -42 0 0 Z" fill="url(#flameGrad1)"/>
+              <path class="flame f2" d="M-30 0 C-74 -32 -52 -84 -26 -116 C0 -78 12 -36 -30 0 Z" fill="url(#flameGrad2)"/>
+              <path class="flame f3" d="M32 0 C74 -36 50 -88 26 -124 C6 -82 -8 -36 32 0 Z" fill="url(#flameGrad2)"/>
+              <path class="flame f4" d="M-8 0 C-30 -36 -18 -78 0 -104 C18 -78 30 -36 8 0 Z" fill="#fff2a8" opacity=".88"/>
+            </g>
+            <g fill="#ffd36a">
+              <circle class="spark" cx="-34" cy="-70" r="2.2" style="animation-delay:-.4s"/>
+              <circle class="spark" cx="18" cy="-95" r="1.8" style="animation-delay:-1.2s"/>
+              <circle class="spark" cx="46" cy="-60" r="2" style="animation-delay:-1.9s"/>
+              <circle class="spark" cx="-8" cy="-115" r="1.6" style="animation-delay:-.9s"/>
+            </g>
+          </g>
+          <path d="M675 792 Q715 758 755 790 Q795 822 835 790 Q875 758 925 792"
+                fill="none" stroke="#17110e" stroke-width="7" stroke-linecap="round"/>
+          <line x1="662" y1="794" x2="938" y2="794" stroke="#17110e" stroke-width="8"/>
+          <rect x="560" y="806" width="480" height="30" rx="6" fill="#c9bda9" stroke="#948772" stroke-width="2"/>
+
+          <!-- Носки: аккуратный цельный силуэт -->
+          <g transform="translate(552,348) rotate(-3)">
+            <path d="M -24 18 H 24 V 66 C 24 78 32 82 44 85 C 62 90 64 110 46 113 H -4 C -18 113 -24 104 -24 92 Z"
+                  fill="url(#stripe)" stroke="#7e1712" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="-30" y="0" width="60" height="20" rx="5" fill="#f6f1e7" stroke="#c9bda9" stroke-width="2"/>
+          </g>
+          <g transform="translate(1046,348) scale(-1,1) rotate(-3)">
+            <path d="M -24 18 H 24 V 66 C 24 78 32 82 44 85 C 62 90 64 110 46 113 H -4 C -18 113 -24 104 -24 92 Z"
+                  fill="url(#stripe)" stroke="#7e1712" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="-30" y="0" width="60" height="20" rx="5" fill="#f6f1e7" stroke="#c9bda9" stroke-width="2"/>
+          </g>
+
+          <path d="M488 292 Q525 274 562 292 Q600 310 638 292 Q676 274 714 292 Q752 310 790 292 Q828 274 866 292 Q904 310 942 292 Q980 274 1018 292 Q1056 310 1094 292 Q1118 280 1132 292"
+                fill="none" stroke="#2c6a38" stroke-width="19" stroke-linecap="round"/>
+          <path d="M488 292 Q525 274 562 292 Q600 310 638 292 Q676 274 714 292 Q752 310 790 292 Q828 274 866 292 Q904 310 942 292 Q980 274 1018 292 Q1056 310 1094 292 Q1118 280 1132 292"
+                fill="none" stroke="#4f9b58" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+          <g fill="#d92f28">
+            <circle cx="545" cy="288" r="9"/><circle cx="630" cy="296" r="8"/>
+            <circle cx="720" cy="284" r="9"/><circle cx="808" cy="296" r="8"/>
+            <circle cx="895" cy="286" r="9"/><circle cx="985" cy="296" r="8"/>
+            <circle cx="1072" cy="286" r="9"/>
+          </g>
+          <g fill="#ffd36a">
+            <circle cx="545" cy="288" r="3"/><circle cx="630" cy="296" r="3"/>
+            <circle cx="720" cy="284" r="3"/><circle cx="808" cy="296" r="3"/>
+            <circle cx="895" cy="286" r="3"/><circle cx="985" cy="296" r="3"/>
+            <circle cx="1072" cy="286" r="3"/>
+          </g>
+          <g id="candles"></g>
+        </g>
+
+        <!-- ЁЛКА -->
+        <g id="treeTrunk">
+          <path d="M338 790 Q346 910 322 950 L418 950 Q394 910 402 790 Z" fill="url(#trunkGrad)" stroke="#2a180b" stroke-width="4"/>
+        </g>
+        <g id="treeBranches"></g>
+        <g id="garland"></g>
+        <g id="ornaments"></g>
+        <g id="starGroup" transform="translate(370,80)">
+          <g class="star-rays" stroke="#ffe27a" stroke-width="4" stroke-linecap="round">
+            <line x1="0" y1="-78" x2="0" y2="-58"/>
+            <line x1="0" y1="78" x2="0" y2="58"/>
+            <line x1="-78" y1="0" x2="-58" y2="0"/>
+            <line x1="78" y1="0" x2="58" y2="0"/>
+            <line x1="-56" y1="-56" x2="-42" y2="-42"/>
+            <line x1="56" y1="-56" x2="42" y2="-42"/>
+            <line x1="-56" y1="56" x2="-42" y2="42"/>
+            <line x1="56" y1="56" x2="42" y2="42"/>
+          </g>
+          <path class="top-star"
+                d="M0 -52 L15 -16 L54 -12 L24 13 L34 50 L0 30 L-34 50 L-24 13 L-54 -12 L-15 -16 Z"
+                fill="#b98a32" stroke="#6e4e12" stroke-width="4" stroke-linejoin="round"/>
+        </g>
+
+        <!-- ПОДАРКИ -->
+        <g id="presents">
+          <ellipse cx="350" cy="934" rx="270" ry="30" fill="#000" opacity=".28"/>
+          <g transform="translate(168,802) rotate(-2)">
+            <rect width="172" height="126" rx="8" fill="#c62f28" stroke="#7e1712" stroke-width="5"/>
+            <rect x="0" y="45" width="172" height="28" fill="#f2b632"/>
+            <rect x="71" y="0" width="30" height="126" fill="#f2b632"/>
+            <path d="M86 45 C46 6 26 46 71 59 C96 43 119 11 86 45 Z" fill="#f7c843" stroke="#a67a12" stroke-width="3"/>
+            <path d="M86 45 C126 6 146 46 101 59 C76 43 53 11 86 45 Z" fill="#f7c843" stroke="#a67a12" stroke-width="3"/>
+          </g>
+          <g transform="translate(326,826) rotate(3)">
+            <rect width="152" height="104" rx="8" fill="#2767c9" stroke="#123a7a" stroke-width="5"/>
+            <rect x="0" y="37" width="152" height="24" fill="#e8e2d5"/>
+            <rect x="63" y="0" width="26" height="104" fill="#e8e2d5"/>
+            <path d="M76 37 C38 3 20 39 55 51 C80 38 100 8 76 37 Z" fill="#e83a2e" stroke="#9e1b16" stroke-width="3"/>
+            <path d="M76 37 C114 3 132 39 97 51 C72 38 52 8 76 37 Z" fill="#e83a2e" stroke="#9e1b16" stroke-width="3"/>
+          </g>
+          <g transform="translate(470,842) rotate(-3)">
+            <rect width="110" height="86" rx="8" fill="#f2b632" stroke="#9a6a12" stroke-width="5"/>
+            <rect x="0" y="30" width="110" height="20" fill="#c62f28"/>
+            <rect x="45" y="0" width="20" height="86" fill="#c62f28"/>
+          </g>
+          <g transform="translate(102,858)">
+            <path d="M0 14 L82 0 L96 72 L12 88 Z" fill="#d9c7a4" stroke="#8e754c" stroke-width="4"/>
+            <path d="M40 10 Q52 -12 62 12" fill="none" stroke="#8e754c" stroke-width="4"/>
+            <use href="#snowflake" transform="translate(46 46) scale(.65)" stroke="#fff"/>
+          </g>
+        </g>
+
+        <!-- КРЕСЛО -->
+        <g id="armchair" transform="translate(1130,430)">
+          <ellipse cx="210" cy="455" rx="235" ry="34" fill="#000" opacity=".3"/>
+          <path d="M80 400 L105 150 Q130 40 225 38 Q325 36 355 155 L385 400 Z"
+                fill="url(#chairGrad)" stroke="#6d0f0e" stroke-width="6"/>
+          <path d="M150 90 Q225 70 300 95" fill="none" stroke="#ff8a7a" stroke-width="4" opacity=".35"/>
+          <path d="M140 190 Q225 165 310 190" fill="none" stroke="#ff8a7a" stroke-width="4" opacity=".25"/>
+          <path d="M105 150 Q55 170 48 255 Q42 325 82 360 L118 342 L108 175 Z"
+                fill="url(#chairWing)" stroke="#6d0f0e" stroke-width="5"/>
+          <path d="M355 150 Q405 170 412 255 Q418 325 378 360 L342 342 L352 175 Z"
+                fill="url(#chairWing)" stroke="#6d0f0e" stroke-width="5"/>
+          <rect x="75" y="330" width="310" height="92" rx="36"
+                fill="url(#chairSeat)" stroke="#6d0f0e" stroke-width="6"/>
+          <path d="M95 350 Q230 330 365 350" stroke="#ff8a7a" stroke-width="5" opacity=".32" fill="none"/>
+          <path d="M62 270 Q26 285 30 350 Q34 405 90 405 L118 378 L112 298 Z"
+                fill="url(#chairWing)" stroke="#6d0f0e" stroke-width="5"/>
+          <path d="M398 270 Q434 285 430 350 Q426 405 370 405 L342 378 L348 298 Z"
+                fill="url(#chairWing)" stroke="#6d0f0e" stroke-width="5"/>
+          <path d="M82 420 Q230 450 378 420 L370 470 Q230 492 90 470 Z"
+                fill="#8f1815" stroke="#6d0f0e" stroke-width="5"/>
+          <rect x="105" y="468" width="22" height="36" rx="5" fill="#3a2218"/>
+          <rect x="335" y="468" width="22" height="36" rx="5" fill="#3a2218"/>
+        </g>
+
+        <!-- ВИНЬЕТКА -->
+        <rect width="1600" height="1000" fill="url(#vignette)" pointer-events="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="caption">
+    Нажми на шарик — внутри спрятана задача. Реши все 18, чтобы зажглись гирлянда и звезда.
+    <small>На телефоне комнату можно листать вбок.</small>
+  </div>
+</div>
+
+<!-- МОДАЛКА ЗАДАЧИ -->
+<div class="task-modal" id="taskModal" aria-hidden="true">
+  <div class="task-window" role="dialog" aria-modal="true" aria-labelledby="taskTitle">
+    <button class="modal-x" id="modalX" aria-label="Закрыть">×</button>
+    <div class="task-head">
+      <span class="task-code" id="taskCode">А.1</span>
+      <span class="task-points" id="taskPoints">до 10 баллов</span>
+    </div>
+    <h2 id="taskTitle">—</h2>
+    <div class="task-question" id="taskQuestion"></div>
+    <div class="diagram" id="taskDiagram"></div>
+    <div id="answerArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="task-actions">
+      <div class="hint-wrap" id="hintWrap">
+        <button class="hint-btn" id="hintBtn" type="button">💡 Подсказка</button>
+        <div class="hint-bubble" id="hintBubble"></div>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="closeTaskBtn" type="button">Закрыть</button>
+      <button class="btn" id="checkBtn" type="button">Проверить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ФЕЙЕРВЕРК -->
+<div id="celebration" aria-hidden="true">
+  <canvas id="fw"></canvas>
+  <div class="ny-card">
+    <div class="ny-title">С Новым годом!</div>
+    <div class="ny-sub">Звезда на ёлке зажглась — все 18 задач решены!</div>
+    <div class="ny-small">Ты настоящий знаток физики. Так держать! 🎉</div>
+    <button class="btn mint" id="closeCelebration" type="button">Посмотреть на ёлку</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NS = 'http://www.w3.org/2000/svg';
+const STORAGE_KEY = 'fizika-elka-variant1-v4';
+
+/* ================= ЗАДАЧИ ================= */
+const TASKS = [
+  {
+    id:'A1', code:'А.1', title:'Физические явления', type:'choice',
+    question:'Что из перечисленного относится к физическим явлениям?',
+    options:['молекула','плавление','километр','золото'],
+    correct:1,
+    hint:'Физическое явление — это процесс или изменение состояния вещества.',
+    explanation:'Плавление — переход вещества из твёрдого состояния в жидкое. Это физическое явление. Молекула, километр и золото — не явления.'
+  },
+  {
+    id:'A2', code:'А.2', title:'Физическая величина', type:'choice',
+    question:'Что из перечисленного является физической величиной?',
+    options:['секунда','сила','ватт','джоуль'],
+    correct:1,
+    hint:'Величину можно измерить, а секунда, ватт и джоуль — это единицы измерения.',
+    explanation:'Сила — физическая величина. Секунда, ватт и джоуль — единицы измерения.'
+  },
+  {
+    id:'A3', code:'А.3', title:'Единицы измерения', type:'choice',
+    question:'Что является единицей массы в Международной системе единиц?',
+    options:['килограмм','ватт','ньютон','джоуль'],
+    correct:0,
+    hint:'Основная единица массы в СИ — килограмм.',
+    explanation:'В Международной системе единиц масса измеряется в килограммах (кг).'
+  },
+  {
+    id:'A4', code:'А.4', title:'Измерение длины', type:'choice',
+    question:'При измерении длины карандаша линейкой с ценой деления 1 см ученик определил, что искомая длина лежит между штрихами с цифрами 14 и 15. Как правильно записать результат измерения?',
+    options:['14 ± 1 см','14 ± 2 см','15 ± 1 см','15 ± 0,5 см'],
+    correct:3,
+    hint:'Погрешность равна половине цены деления: 1 см : 2 = 0,5 см.',
+    explanation:'Цена деления 1 см, значит абсолютная погрешность ±0,5 см. Результат записывают как 15 ± 0,5 см.'
+  },
+  {
+    id:'A5', code:'А.5', title:'Агрегатные состояния', type:'choice',
+    question:'Тело сохраняет свой объём и форму. В каком агрегатном состоянии находится вещество?',
+    options:['в жидком','в твёрдом','в газообразном','может находиться в любом состоянии'],
+    correct:1,
+    hint:'Твёрдое тело сохраняет и форму, и объём.',
+    explanation:'Вещество в твёрдом состоянии сохраняет собственный объём и форму.'
+  },
+  {
+    id:'A6', code:'А.6', title:'График движения', type:'choice',
+    question:'На рисунке изображён график зависимости пути от времени при равномерном движении. Определите скорость движения.',
+    options:['4 м/с','2 м/с','0,25 м/с','8 м/с'],
+    correct:0,
+    diagram:'graph',
+    hint:'Скорость при равномерном движении: v = S / t. Посмотри, какой путь соответствует 3 с.',
+    explanation:'По графику за 3 с тело проходит 12 м. Значит, v = 12 / 3 = 4 м/с.'
+  },
+  {
+    id:'A7', code:'А.7', title:'Плотность и масса', type:'choice',
+    question:'Тело объёмом 20 см³ состоит из вещества плотностью 7,3 г/см³. Какова масса тела?',
+    options:['0,146 г','146 г','2,74 г','2,74 кг'],
+    correct:1,
+    hint:'Масса: m = ρ · V. Умножь 7,3 на 20.',
+    explanation:'m = ρV = 7,3 г/см³ · 20 см³ = 146 г.'
+  },
+  {
+    id:'A8', code:'А.8', title:'Сила тяжести', type:'choice',
+    question:'С какой силой притягивается к Земле тело массой 5 кг?',
+    options:['5 Н','5 кг','50 Н','50 кг'],
+    correct:2,
+    hint:'F = m · g, где g ≈ 10 Н/кг.',
+    explanation:'F = mg = 5 кг · 10 Н/кг = 50 Н.'
+  },
+  {
+    id:'A9', code:'А.9', title:'Давление жидкости', type:'choice',
+    question:'Какое давление оказывает столб воды высотой 10 м?',
+    options:['10 Па','1000 Па','10000 Па','100000 Па'],
+    correct:3,
+    hint:'p = ρgh. Для воды ρ = 1000 кг/м³, g ≈ 10 Н/кг.',
+    explanation:'p = ρgh = 1000 · 10 · 10 = 100 000 Па.'
+  },
+  {
+    id:'A10', code:'А.10', title:'Архимедова сила', type:'choice',
+    question:'Три тела одинакового объёма полностью погружены в одну и ту же жидкость. Первое тело оловянное, второе — свинцовое, третье — деревянное. На какое из них действует меньшая архимедова сила?',
+    options:['на оловянное','на свинцовое','на деревянное','на все три тела архимедова сила действует одинаково'],
+    correct:3,
+    hint:'Архимедова сила зависит от плотности жидкости и объёма погружённой части, а не от вещества тела.',
+    explanation:'Объёмы тел одинаковые, жидкость одна и та же, поэтому архимедова сила на все три тела одинакова.'
+  },
+  {
+    id:'A11', code:'А.11', title:'Атмосферное давление', type:'choice',
+    question:'Атмосферное давление у подножия горы:',
+    options:['меньше, чем у вершины','больше, чем у вершины','такое же, как на вершине','невозможно ответить'],
+    correct:1,
+    hint:'Чем ниже над уровнем моря, тем больше столб воздуха давит сверху.',
+    explanation:'У подножия горы атмосферное давление больше, чем у вершины.'
+  },
+  {
+    id:'A12', code:'А.12', title:'Приборы', type:'choice',
+    question:'Каким физическим прибором измеряют давление внутри жидкости?',
+    options:['термометром','манометром','барометром','динамометром'],
+    correct:1,
+    hint:'Барометр — для атмосферного давления, манометр — для давления жидкости и газа.',
+    explanation:'Давление внутри жидкости измеряют манометром.'
+  },
+  {
+    id:'A13', code:'А.13', title:'Механическая работа', type:'choice',
+    question:'В каком случае совершается механическая работа?',
+    options:['на столе стоит гиря','на пружине висит груз','трактор тянет прицеп','спортсмен пробежал круг по стадиону'],
+    correct:2,
+    hint:'Работа совершается, когда сила действует и тело перемещается в направлении силы.',
+    explanation:'Трактор тянет прицеп: сила тяги действует, и прицеп перемещается. В остальных примерах перемещения в направлении силы нет.'
+  },
+  {
+    id:'B1', code:'В.1', title:'Падающая сосулька', type:'match',
+    question:'Установите соответствие между физическими величинами и характером их изменения. С крыши высотного здания падает сосулька. Сопротивлением воздуха пренебречь.',
+    rows:[
+      {key:'А', label:'скорость', correct:'1'},
+      {key:'Б', label:'кинетическая энергия', correct:'1'},
+      {key:'В', label:'потенциальная энергия', correct:'2'}
+    ],
+    matchOptions:[
+      {value:'1', label:'увеличится'},
+      {value:'2', label:'уменьшится'},
+      {value:'3', label:'не изменится'}
+    ],
+    hint:'Сосулька падает: скорость растёт, кинетическая энергия растёт, высота уменьшается.',
+    explanation:'При падении скорость увеличивается; кинетическая энергия увеличивается; потенциальная энергия относительно Земли уменьшается.'
+  },
+  {
+    id:'B2', code:'В.2', title:'Мощность крана', type:'numeric',
+    question:'Подъёмный кран поднимает за 20 с вертикально вверх на высоту 10 м груз весом 5000 Н. Какую механическую мощность он развивает во время этого подъёма?',
+    unit:'Вт', answer:2500, tol:25,
+    hint:'Сначала найди работу A = F · h, затем мощность N = A / t.',
+    explanation:'A = 5000 Н · 10 м = 50 000 Дж. N = A / t = 50 000 / 20 = 2500 Вт.'
+  },
+  {
+    id:'B3', code:'В.3', title:'Давление шкафа', type:'numeric',
+    question:'Какое давление на пол оказывает шкаф весом 1500 Н и площадью 3 м²?',
+    unit:'Па', answer:500, tol:5,
+    hint:'Давление: p = F / S.',
+    explanation:'p = F / S = 1500 Н / 3 м² = 500 Па.'
+  },
+  {
+    id:'B4', code:'В.4', title:'Сила Архимеда', type:'numeric',
+    question:'Тело весом 150 Н полностью погружено в жидкость. Вес вытесненной жидкости 100 Н. Какова сила Архимеда, действующая на тело?',
+    unit:'Н', answer:100, tol:1,
+    hint:'Архимедова сила равна весу вытесненной жидкости.',
+    explanation:'По закону Архимеда F_A равна весу вытесненной жидкости: F_A = 100 Н.'
+  },
+  {
+    id:'C1', code:'С.1', title:'Система блоков', type:'numeric',
+    question:'Система подвижного и неподвижного блоков находится в равновесии. Чему равна сила тяжести, действующая на груз А, если сила тяжести, действующая на груз В, равна 200 Н? Трение и силу тяжести, действующую на блоки, не учитывать.',
+    unit:'Н', answer:100, tol:1,
+    diagram:'pulley',
+    hint:'Подвижный блок даёт выигрыш в силе в 2 раза. Груз В удерживается двумя верёвками.',
+    explanation:'Для подвижного блока: 2T = B, значит T = 200 / 2 = 100 Н. Натяжение верёвки равно силе тяжести груза А, поэтому A = 100 Н.'
+  }
+];
+
+/* ================= СОСТОЯНИЕ ================= */
+const DEFAULT_STATE = {visited:{}, solved:{}, points:{}};
+let state = loadState();
+let currentTask = null;
+let selectedChoice = null;
+let matchValues = {};
+let attempts = 0;
+let hintUsed = false;
+let toastTimer = null;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      return {
+        visited:p.visited || {},
+        solved:p.solved || {},
+        points:p.points || {}
+      };
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function solvedCount(){ return TASKS.filter(t => state.solved[t.id]).length; }
+function totalScore(){ return TASKS.reduce((s,t) => s + (state.points[t.id] || 0), 0); }
+function allSolved(){ return TASKS.every(t => state.solved[t.id]); }
+function parseNum(v){
+  const x = parseFloat(String(v).replace(',','.').trim());
+  return Number.isFinite(x) ? x : null;
+}
+function near(a,b,tol){ return Math.abs(a-b) <= tol; }
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ================= SVG-УТИЛИТЫ ================= */
+function svgEl(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  if(attrs) Object.keys(attrs).forEach(k => el.setAttribute(k, attrs[k]));
+  return el;
+}
+
+/* ================= ЁЛКА ================= */
+const TREE_CX = 370;
+const TREE_TOP = 125;
+const TREE_BOTTOM = 835;
+
+function treeHalf(y){
+  const t = Math.max(0, Math.min(1, (y - TREE_TOP) / (TREE_BOTTOM - TREE_TOP)));
+  return 38 + 275 * t;
+}
+
+function buildTree(){
+  const g = document.getElementById('treeBranches');
+  g.innerHTML = '';
+  const cx = TREE_CX, topY = TREE_TOP, bottomY = TREE_BOTTOM;
+  let seed = 20251231;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  const backingCount = 14;
+  for(let i=0;i<backingCount;i++){
+    const t = i / (backingCount - 1);
+    const yTop = topY + t * (bottomY - topY - 118);
+    const yBot = yTop + 122;
+    const half = treeHalf(yBot);
+    const p = svgEl('path', {
+      d:`M${cx} ${yTop} L${cx-half} ${yBot} Q${cx-half*0.5} ${yBot+17} ${cx} ${yBot-7} Q${cx+half*0.5} ${yBot+17} ${cx+half} ${yBot} Z`,
+      fill: i % 2 ? '#0b3d23' : '#0e4729',
+      opacity: '.96'
+    });
+    g.appendChild(p);
+  }
+
+  const tierCount = 18;
+  const palette = ['#0f522d','#136138','#187244','#1d814d','#239157','#2aa363'];
+
+  for(let ti=0; ti<tierCount; ti++){
+    const t = ti / (tierCount - 1);
+    const y = topY + 24 + t * (bottomY - topY - 78);
+    const halfW = treeHalf(y);
+    const boughsPerSide = 4 + Math.floor(t * 5);
+
+    for(const side of [-1, 1]){
+      for(let b=0; b<boughsPerSide; b++){
+        const frac = (b + 0.35 + rnd() * 0.4) / boughsPerSide;
+        const len = halfW * (0.42 + frac * 0.58);
+        const startX = cx + side * (4 + rnd() * 16);
+        const startY = y + (rnd() - 0.5) * 10 + frac * 14;
+        const tipX = cx + side * (16 + len);
+        const tipY = startY + 26 + len * 0.16 + rnd() * 8;
+        const teeth = 6 + Math.floor(len / 34);
+        const pts = [];
+
+        for(let k=0; k<=teeth; k++){
+          const u = k / teeth;
+          const bx = startX + (tipX - startX) * u;
+          const by = startY + (tipY - startY) * u - Math.sin(u * Math.PI) * 10;
+          const tooth = (k % 2 === 0 ? -1 : 1) * (5 + rnd() * 4);
+          pts.push([bx, by + tooth * 0.75 - 7]);
+        }
+        pts.push([tipX + side * (8 + rnd() * 8), tipY]);
+        for(let k=teeth; k>=0; k--){
+          const u = k / teeth;
+          const bx = startX + (tipX - startX) * u;
+          const by = startY + (tipY - startY) * u + 13 + u * 8;
+          const tooth = (k % 2 === 0 ? 1 : -1) * (4 + rnd() * 4);
+          pts.push([bx, by + tooth]);
+        }
+
+        const d = 'M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + ' Z';
+        const col = palette[Math.min(palette.length-1, Math.floor((frac * 0.6 + rnd() * 0.5) * palette.length))];
+        const path = svgEl('path', {
+          d, fill: col, stroke:'#093a1f', 'stroke-width':'1.2', 'stroke-linejoin':'round'
+        });
+        g.appendChild(path);
+
+        if(rnd() < 0.55){
+          const hs = [];
+          for(let k=0; k<=teeth; k+=2){
+            const u = k / teeth;
+            hs.push([
+              startX + (tipX - startX) * u,
+              startY + (tipY - startY) * u - Math.sin(u * Math.PI) * 10 - 3
+            ]);
+          }
+          const hp = svgEl('path', {
+            d:'M' + hs.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L'),
+            fill:'none', stroke:'#7ee08f', 'stroke-width':'2.2',
+            opacity:(0.18 + rnd() * 0.22).toFixed(2), 'stroke-linecap':'round'
+          });
+          g.appendChild(hp);
+        }
+      }
+    }
+  }
+}
+
+/* ================= ГИРЛЯНДА ================= */
+function buildGarland(){
+  const g = document.getElementById('garland');
+  g.innerHTML = '';
+  const cx = TREE_CX;
+  const colors = ['#ff4d4d','#ffd93d','#4da6ff','#5ce65c','#ff9f43','#c58cff'];
+  const twinkleTypes = ['tw-a','tw-b','tw-c'];
+  let colorIdx = 0;
+
+  function makeString(phase, ampFactor, offsetBulb){
+    const pts = [];
+    for(let y = 150; y <= 770; y += 22){
+      const half = treeHalf(y);
+      const x = cx + Math.sin((y - 150) * 0.02 + phase) * half * ampFactor;
+      pts.push([x, y]);
+    }
+    const d = 'M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L');
+    const path = svgEl('path', { d, class:'garland-string' });
+    g.appendChild(path);
+
+    const len = path.getTotalLength();
+    const step = 56;
+    for(let s = offsetBulb; s < len; s += step){
+      const pt = path.getPointAtLength(s);
+      const bg = svgEl('g', { transform:`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})` });
+      bg.appendChild(svgEl('rect', {
+        x:'-4', y:'-15', width:'8', height:'9', rx:'2.5',
+        fill:'#2a2118', class:'bulb-socket'
+      }));
+      const shape = svgEl('path', {
+        d:'M0 -7 C 7 -7 10 1 8 9 C 6 16 -6 16 -8 9 C -10 1 -7 -7 0 -7 Z',
+        class:'bulb-shape ' + twinkleTypes[Math.floor(Math.random() * twinkleTypes.length)]
+      });
+      shape.style.setProperty('--c', colors[colorIdx % colors.length]);
+      shape.style.setProperty('--dur', (1.1 + Math.random() * 2.3).toFixed(2) + 's');
+      shape.style.setProperty('--d', (-Math.random() * 6).toFixed(2) + 's');
+      bg.appendChild(shape);
+      bg.appendChild(svgEl('ellipse', {
+        cx:'-2.6', cy:'2.5', rx:'2', ry:'3.2',
+        fill:'rgba(255,255,255,.55)',
+        transform:'rotate(-20 -2.6 2.5)',
+        class:'bulb-shine'
+      }));
+      g.appendChild(bg);
+      colorIdx++;
+    }
+  }
+
+  makeString(0, 0.78, 18);
+  makeString(Math.PI, 0.78, 44);
+}
+
+/* ================= ШАРИКИ ================= */
+const ORN_POS = [
+  {x:370,y:185},
+  {x:328,y:265},{x:412,y:265},
+  {x:300,y:345},{x:440,y:345},
+  {x:255,y:435},{x:370,y:435},{x:485,y:435},
+  {x:280,y:535},{x:370,y:535},{x:460,y:535},
+  {x:240,y:645},{x:370,y:645},{x:500,y:645},
+  {x:175,y:765},{x:305,y:765},{x:435,y:765},{x:565,y:765}
+];
+const ORN_COLORS = [
+  {cls:'c-red', grad:'ballRed'},
+  {cls:'c-blue', grad:'ballBlue'},
+  {cls:'c-gold', grad:'ballGold'},
+  {cls:'c-purple', grad:'ballPurple'}
+];
+
+function buildOrnaments(){
+  const g = document.getElementById('ornaments');
+  g.innerHTML = '';
+
+  ORN_POS.forEach((pos, i) => {
+    const task = TASKS[i];
+    const color = ORN_COLORS[i % ORN_COLORS.length];
+
+    const grp = svgEl('g', {
+      class:'ornament ' + color.cls,
+      transform:`translate(${pos.x},${pos.y})`,
+      tabindex:'0',
+      role:'button',
+      'aria-label':'Шарик с задачей'
+    });
+    grp.dataset.id = task.id;
+
+    grp.appendChild(svgEl('line', {
+      x1:'0', y1:'-46', x2:'0', y2:'-35', stroke:'#6b5436',
+      'stroke-width':'3', 'stroke-linecap':'round'
+    }));
+    grp.appendChild(svgEl('rect', {
+      x:'-6.5', y:'-35', width:'13', height:'9', rx:'3',
+      fill:'#d9a441', stroke:'#8a5a14', 'stroke-width':'1.6'
+    }));
+
+    const wrap = svgEl('g', { class:'ball-wrap' });
+    wrap.appendChild(svgEl('circle', {
+      class:'ball', r:'27', fill:`url(#${color.grad})`,
+      stroke:'rgba(255,255,255,.78)', 'stroke-width':'2.2'
+    }));
+    wrap.appendChild(svgEl('ellipse', {
+      cx:'-8', cy:'-10', rx:'8', ry:'5',
+      fill:'rgba(255,255,255,.72)', transform:'rotate(-28 -8 -10)'
+    }));
+    const num = svgEl('text', {
+      class:'num', x:'0', y:'1', 'text-anchor':'middle',
+      'dominant-baseline':'central',
+      'font-family':'Nunito, sans-serif', 'font-size':'24', 'font-weight':'900',
+      fill: i % ORN_COLORS.length === 2 ? '#4a3100' : '#ffffff'
+    });
+    num.textContent = String(i + 1);
+    wrap.appendChild(num);
+    grp.appendChild(wrap);
+
+    grp.appendChild(svgEl('circle', { r:'40', fill:'transparent' }));
+
+    grp.addEventListener('click', () => openTask(task.id));
+    grp.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        openTask(task.id);
+      }
+    });
+
+    g.appendChild(grp);
+  });
+}
+
+/* ================= СНЕГ ================= */
+function buildSnow(){
+  function add(groupId, xMin, xMax, count){
+    const g = document.getElementById(groupId);
+    if(!g) return;
+    g.innerHTML = '';
+    let seed = xMin * 99 + count;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for(let i=0; i<count; i++){
+      const cx = xMin + rnd() * (xMax - xMin);
+      const cy = 178 + rnd() * 10;
+      const r = 1.1 + rnd() * 2;
+      const dur = 5.5 + rnd() * 6.5;
+      const delay = -rnd() * dur;
+      const c = svgEl('circle', {
+        cx:cx.toFixed(1), cy:cy.toFixed(1), r:r.toFixed(1),
+        fill:'#f2f9ff', class:'snow-dot', opacity:'.85'
+      });
+      c.style.setProperty('--dur', dur.toFixed(2) + 's');
+      c.style.setProperty('--delay', delay.toFixed(2) + 's');
+      g.appendChild(c);
+    }
+  }
+  add('snowL', 102, 368, 38);
+  add('snowR', 1192, 1458, 38);
+}
+
+/* ================= СВЕЧИ ================= */
+function buildCandles(){
+  const g = document.getElementById('candles');
+  if(!g) return;
+  g.innerHTML = '';
+  const candles = [
+    {x:620, h:50}, {x:700, h:64}, {x:780, h:54}, {x:860, h:68}, {x:940, h:52}
+  ];
+  candles.forEach((c, i) => {
+    const cg = svgEl('g', { transform:`translate(${c.x},292)` });
+    cg.appendChild(svgEl('rect', {
+      x:'-15', y:'-8', width:'30', height:'8', rx:'3',
+      fill:'#6b5a45', stroke:'#3d3124', 'stroke-width':'1.5'
+    }));
+    cg.appendChild(svgEl('rect', {
+      x:'-8', y:'-14', width:'16', height:'7', rx:'2', fill:'#8a7457'
+    }));
+    cg.appendChild(svgEl('rect', {
+      x:'-6.5', y:-c.h, width:'13', height:c.h, rx:'3',
+      fill:'#f7ead0', stroke:'#cdbb9a', 'stroke-width':'1.5'
+    }));
+    cg.appendChild(svgEl('line', {
+      x1:'0', y1:-c.h, x2:'0', y2:-c.h-7, stroke:'#3a2b1d', 'stroke-width':'2'
+    }));
+    const flame = svgEl('path', {
+      class:'candle-flame',
+      d:`M0 ${-c.h-8} C-7 ${-c.h-20} 0 ${-c.h-32} 0 ${-c.h-36} C0 ${-c.h-27} 7 ${-c.h-20} 0 ${-c.h-8} Z`,
+      fill:'url(#candleFlameGrad)'
+    });
+    flame.style.animationDelay = (-i * 0.21).toFixed(2) + 's';
+    cg.appendChild(flame);
+    cg.appendChild(svgEl('circle', {
+      cx:'0', cy:-c.h-20, r:'18', fill:'#ffd36a', opacity:'.16'
+    }));
+    g.appendChild(cg);
+  });
+}
+
+/* ================= ДИАГРАММЫ ================= */
+function diagramSVG(type){
+  if(type === 'graph'){
+    return `
+      <svg viewBox="0 0 380 250" width="360" height="237" aria-label="График пути от времени">
+        <rect width="380" height="250" rx="18" fill="#fff"/>
+        <defs>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#2b2118"/>
+          </marker>
+        </defs>
+        <g stroke="#D9E4FF" stroke-width="1.5" stroke-dasharray="5 5">
+          <line x1="50" y1="85" x2="335" y2="85"/>
+          <line x1="50" y1="125" x2="335" y2="125"/>
+          <line x1="50" y1="165" x2="335" y2="165"/>
+        </g>
+        <line x1="50" y1="205" x2="345" y2="205" stroke="#2b2118" stroke-width="3" marker-end="url(#arrG)"/>
+        <line x1="50" y1="205" x2="50" y2="28" stroke="#2b2118" stroke-width="3" marker-end="url(#arrG)"/>
+        <text x="16" y="32" font-family="Nunito,sans-serif" font-size="17" font-weight="900" fill="#2b2118">S, м</text>
+        <text x="318" y="232" font-family="Nunito,sans-serif" font-size="17" font-weight="900" fill="#2b2118">t, с</text>
+        <g font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#6f6254">
+          <text x="125" y="228" text-anchor="middle">1</text>
+          <text x="200" y="228" text-anchor="middle">2</text>
+          <text x="275" y="228" text-anchor="middle">3</text>
+          <text x="28" y="90" text-anchor="end">12</text>
+          <text x="28" y="130" text-anchor="end">8</text>
+          <text x="28" y="170" text-anchor="end">4</text>
+        </g>
+        <line x1="50" y1="205" x2="275" y2="85" stroke="#5B4BE8" stroke-width="5" stroke-linecap="round"/>
+        <line x1="275" y1="85" x2="275" y2="205" stroke="#EE5A2B" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <line x1="50" y1="85" x2="275" y2="85" stroke="#EE5A2B" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <circle cx="275" cy="85" r="7.5" fill="#EE5A2B" stroke="#fff" stroke-width="3"/>
+      </svg>`;
+  }
+  if(type === 'pulley'){
+    return `
+      <svg viewBox="0 0 380 320" width="360" height="303" aria-label="Система подвижного и неподвижного блоков">
+        <rect width="380" height="320" rx="18" fill="#fff"/>
+        <line x1="40" y1="28" x2="340" y2="28" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/>
+        <line x1="125" y1="28" x2="125" y2="58" stroke="#2b2118" stroke-width="5"/>
+        <circle cx="125" cy="84" r="27" fill="#fff" stroke="#5B4BE8" stroke-width="7"/>
+        <circle cx="125" cy="84" r="7" fill="#5B4BE8"/>
+        <circle cx="204" cy="180" r="28" fill="#fff" stroke="#5B4BE8" stroke-width="7"/>
+        <circle cx="204" cy="180" r="7" fill="#5B4BE8"/>
+        <path d="M98 84 L98 190" stroke="#4536C9" stroke-width="5" stroke-linecap="round"/>
+        <path d="M152 84 L152 156" stroke="#4536C9" stroke-width="5" stroke-linecap="round"/>
+        <path d="M152 156 Q152 180 178 192" fill="none" stroke="#4536C9" stroke-width="5" stroke-linecap="round"/>
+        <path d="M230 192 Q246 182 246 156" fill="none" stroke="#4536C9" stroke-width="5" stroke-linecap="round"/>
+        <line x1="246" y1="156" x2="246" y2="28" stroke="#4536C9" stroke-width="5" stroke-linecap="round"/>
+        <rect x="80" y="190" width="36" height="50" rx="8" fill="#ffe4df" stroke="#EE5A2B" stroke-width="4"/>
+        <text x="98" y="223" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22" font-weight="900" fill="#c62f28">A</text>
+        <line x1="204" y1="208" x2="204" y2="228" stroke="#2b2118" stroke-width="4"/>
+        <rect x="178" y="228" width="52" height="54" rx="9" fill="#ddf4e8" stroke="#2aa36f" stroke-width="4"/>
+        <text x="204" y="265" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22" font-weight="900" fill="#146341">B</text>
+        <text x="125" y="306" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#6f6254">неподвижный блок</text>
+        <text x="270" y="306" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#6f6254">подвижный блок</text>
+      </svg>`;
+  }
+  return '';
+}
+
+/* ================= UI ================= */
+function updateUI(){
+  const sc = solvedCount();
+  const score = totalScore();
+  const all = allSolved();
+
+  $('#hudSolved').textContent = sc;
+  $('#hudScore').textContent = score;
+  $('#hudStar').textContent = all ? '🌟 Звезда горит!' : '🌟 Звезда ждёт';
+  $('#hudStar').style.color = all ? '#ffe27a' : '';
+
+  $('#scene').classList.toggle('complete', all);
+
+  $$('.ornament').forEach(grp => {
+    const id = grp.dataset.id;
+    const solved = !!state.solved[id];
+    grp.classList.toggle('solved', solved);
+  });
+}
+
+/* ================= МОДАЛКА ЗАДАЧИ ================= */
+function openTask(id){
+  const task = TASKS.find(t => t.id === id);
+  if(!task) return;
+
+  if(!state.solved[id]){
+    state.visited[id] = true;
+    save();
+  }
+
+  currentTask = task;
+  selectedChoice = null;
+  matchValues = {};
+  attempts = 0;
+  hintUsed = false;
+
+  populateModal(task);
+  const modal = $('#taskModal');
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    const inp = $('#answerInput');
+    if(inp) inp.focus();
+  }, 60);
+}
+
+function closeTask(){
+  const modal = $('#taskModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  currentTask = null;
+}
+
+function populateModal(task){
+  const solved = !!state.solved[task.id];
+
+  $('#taskCode').textContent = 'Задача ' + task.code;
+  $('#taskTitle').textContent = task.title;
+  $('#taskQuestion').textContent = task.question;
+
+  const diag = diagramSVG(task.diagram);
+  const dbox = $('#taskDiagram');
+  if(diag){
+    dbox.style.display = 'grid';
+    dbox.innerHTML = diag;
+  } else {
+    dbox.style.display = 'none';
+    dbox.innerHTML = '';
+  }
+
+  const feedback = $('#feedback');
+  feedback.className = 'feedback';
+  feedback.innerHTML = '';
+
+  const hintWrap = $('#hintWrap');
+  hintWrap.classList.remove('pinned');
+  const hintBubble = $('#hintBubble');
+  hintBubble.textContent = '💡 ' + (task.hint || 'Внимательно прочитай условие и вспомни формулу.');
+
+  const hintBtn = $('#hintBtn');
+  const checkBtn = $('#checkBtn');
+
+  if(solved){
+    $('#taskPoints').textContent = 'Решено · +' + (state.points[task.id] || 0);
+    renderSolvedState(task, false, state.points[task.id] || 0);
+  } else {
+    updatePointsPill();
+    hintBtn.style.display = '';
+    hintBtn.disabled = false;
+    checkBtn.style.display = '';
+    checkBtn.disabled = task.type === 'choice';
+    renderAnswerArea(task);
+  }
+}
+
+function updatePointsPill(){
+  if(!currentTask) return;
+  if(state.solved[currentTask.id]){
+    $('#taskPoints').textContent = 'Решено · +' + (state.points[currentTask.id] || 0);
+    return;
+  }
+  const maxPts = (attempts === 0 && !hintUsed) ? 10 : 7;
+  $('#taskPoints').textContent = 'до ' + maxPts + ' баллов';
+}
+
+function renderAnswerArea(task){
+  const area = $('#answerArea');
+  area.innerHTML = '';
+  selectedChoice = null;
+  matchValues = {};
+
+  if(task.type === 'choice'){
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+    task.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.innerHTML = '<span class="letter">' + ('АБВГ'[i] || (i + 1)) + '</span><span>' + opt + '</span>';
+      b.addEventListener('click', () => {
+        selectedChoice = i;
+        Array.from(wrap.children).forEach((x, j) => x.classList.toggle('sel', j === i));
+        $('#checkBtn').disabled = false;
+      });
+      wrap.appendChild(b);
+    });
+    area.appendChild(wrap);
+  }
+
+  if(task.type === 'numeric'){
+    area.innerHTML =
+      '<div class="numeric-row">' +
+        '<input id="answerInput" inputmode="decimal" placeholder="Введи ответ" autocomplete="off">' +
+        '<span class="unit">' + (task.unit || '') + '</span>' +
+      '</div>';
+  }
+
+  if(task.type === 'match'){
+    const wrap = document.createElement('div');
+    wrap.className = 'match-grid';
+    task.rows.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'match-row';
+      const opts = task.matchOptions.map(o =>
+        '<option value="' + o.value + '">' + o.label + '</option>'
+      ).join('');
+      rowEl.innerHTML =
+        '<div class="match-label"><b>' + row.key + ')</b> ' + row.label + '</div>' +
+        '<select data-key="' + row.key + '"><option value="">— выбери —</option>' + opts + '</select>';
+      const sel = rowEl.querySelector('select');
+      sel.addEventListener('change', () => {
+        matchValues[row.key] = sel.value;
+      });
+      wrap.appendChild(rowEl);
+    });
+    area.appendChild(wrap);
+  }
+}
+
+function correctAnswerText(task){
+  if(task.type === 'choice') return task.options[task.correct];
+  if(task.type === 'numeric') return task.answer + ' ' + (task.unit || '');
+  if(task.type === 'match'){
+    return task.rows.map(row => {
+      const opt = task.matchOptions.find(o => o.value === row.correct);
+      return row.key + ') ' + (opt ? opt.label : row.correct);
+    }).join('; ');
+  }
+  return '';
+}
+
+function renderSolvedState(task, justSolved, pts){
+  const header = justSolved
+    ? '✅ Верно! +' + pts + ' баллов.'
+    : '✅ Задача уже решена.' + (pts ? ' +' + pts + ' баллов.' : '');
+
+  $('#answerArea').innerHTML =
+    '<div class="solved-box">' +
+      header + '<br>' +
+      'Правильный ответ: <b>' + correctAnswerText(task) + '</b><br>' +
+      '<span>' + task.explanation + '</span>' +
+    '</div>';
+
+  const feedback = $('#feedback');
+  feedback.className = 'feedback';
+  feedback.innerHTML = '';
+
+  $('#checkBtn').style.display = 'none';
+  $('#hintBtn').style.display = 'none';
+  $('#hintWrap').classList.remove('pinned');
+}
+
+function setFeedback(kind, html){
+  const f = $('#feedback');
+  f.className = 'feedback show ' + kind;
+  f.innerHTML = html;
+}
+
+function shake(sel){
+  const el = $(sel);
+  if(!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  setTimeout(() => el.classList.remove('shake'), 500);
+}
+
+function checkCurrent(){
+  if(!currentTask || state.solved[currentTask.id]) return;
+  const task = currentTask;
+  let ok = false;
+
+  if(task.type === 'choice'){
+    if(selectedChoice === null){
+      setFeedback('bad', 'Сначала выбери один из вариантов.');
+      return;
+    }
+    ok = selectedChoice === task.correct;
+  }
+
+  if(task.type === 'numeric'){
+    const inp = $('#answerInput');
+    const val = parseNum(inp ? inp.value : '');
+    if(val === null){
+      setFeedback('bad', 'Введи число — например, 2500 или 2,5.');
+      shake('#taskModal .task-window');
+      return;
+    }
+    const tol = task.tol || Math.max(0.01, Math.abs(task.answer) * 0.01);
+    ok = near(val, task.answer, tol);
+  }
+
+  if(task.type === 'match'){
+    const keys = task.rows.map(r => r.key);
+    if(keys.some(k => !matchValues[k])){
+      setFeedback('bad', 'Выбери соответствие для всех трёх строк.');
+      return;
+    }
+    ok = keys.every(k => {
+      const row = task.rows.find(r => r.key === k);
+      return matchValues[k] === row.correct;
+    });
+  }
+
+  if(ok){
+    const pts = (attempts === 0 && !hintUsed) ? 10 : 7;
+    state.solved[task.id] = true;
+    state.points[task.id] = pts;
+    save();
+    updateUI();
+
+    $('#taskPoints').textContent = 'Решено · +' + pts;
+    renderSolvedState(task, true, pts);
+
+    if(allSolved()){
+      setTimeout(() => {
+        if(allSolved()){
+          closeTask();
+          celebrate();
+        }
+      }, 1100);
+    }
+  } else {
+    attempts++;
+    updatePointsPill();
+    setFeedback('bad', '❌ Пока не верно. Попробуй ещё раз или открой подсказку. За верный ответ после попытки или подсказки начисляется 7 баллов.');
+    shake('#taskModal .task-window');
+  }
+}
+
+/* ================= ФЕЙЕРВЕРК ================= */
+const fwCanvas = document.getElementById('fw');
+const fwCtx = fwCanvas.getContext('2d');
+let fwW = 0, fwH = 0, fwDpr = 1;
+let fwParticles = [];
+let fwConfetti = [];
+let fwRaf = 0;
+let fwLastBurst = 0;
+
+function resizeFw(){
+  fwDpr = Math.min(2, window.devicePixelRatio || 1);
+  fwW = window.innerWidth;
+  fwH = window.innerHeight;
+  fwCanvas.width = Math.floor(fwW * fwDpr);
+  fwCanvas.height = Math.floor(fwH * fwDpr);
+  fwCtx.setTransform(fwDpr, 0, 0, fwDpr, 0, 0);
+}
+
+function spawnBurst(x, y){
+  const hue = Math.random() * 360;
+  const count = 72;
+  for(let i=0; i<count; i++){
+    const a = Math.random() * Math.PI * 2;
+    const sp = Math.random() * 5.2 + 1.2;
+    fwParticles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 1,
+      decay: 0.008 + Math.random() * 0.012,
+      size: 1.6 + Math.random() * 3.2,
+      color: 'hsl(' + (hue + Math.random() * 70 - 35) + ' 100% ' + (58 + Math.random() * 22) + '%)'
+    });
+  }
+}
+
+function spawnConfetti(){
+  const colors = ['#ff5a4f','#ffd45e','#6ee7ff','#8cff9a','#c58cff','#ff9f43','#ffffff'];
+  for(let i=0; i<90; i++){
+    fwConfetti.push({
+      x: Math.random() * fwW,
+      y: -20 - Math.random() * fwH * 0.5,
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: 1.6 + Math.random() * 3.2,
+      w: 5 + Math.random() * 7,
+      h: 8 + Math.random() * 10,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+}
+
+function fwLoop(ts){
+  fwCtx.clearRect(0, 0, fwW, fwH);
+
+  if(ts > fwLastBurst){
+    spawnBurst(fwW * (0.12 + Math.random() * 0.76), fwH * (0.10 + Math.random() * 0.45));
+    fwLastBurst = ts + 380 + Math.random() * 360;
+  }
+
+  fwCtx.globalCompositeOperation = 'lighter';
+  for(let i = fwParticles.length - 1; i >= 0; i--){
+    const p = fwParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.035;
+    p.vx *= 0.992;
+    p.vy *= 0.992;
+    p.life -= p.decay;
+    if(p.life <= 0){
+      fwParticles.splice(i, 1);
+      continue;
+    }
+    fwCtx.globalAlpha = Math.max(0, p.life);
+    fwCtx.fillStyle = p.color;
+    fwCtx.beginPath();
+    fwCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    fwCtx.fill();
+  }
+  fwCtx.globalAlpha = 1;
+  fwCtx.globalCompositeOperation = 'source-over';
+
+  for(let i = fwConfetti.length - 1; i >= 0; i--){
+    const c = fwConfetti[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.rot += c.vr;
+    if(c.y > fwH + 30){
+      fwConfetti.splice(i, 1);
+      continue;
+    }
+    fwCtx.save();
+    fwCtx.translate(c.x, c.y);
+    fwCtx.rotate(c.rot);
+    fwCtx.fillStyle = c.color;
+    fwCtx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
+    fwCtx.restore();
+  }
+
+  fwRaf = requestAnimationFrame(fwLoop);
+}
+
+function celebrate(){
+  if($('#celebration').classList.contains('show')) return;
+  const cel = $('#celebration');
+  cel.classList.add('show');
+  cel.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  resizeFw();
+  fwParticles = [];
+  fwConfetti = [];
+  spawnConfetti();
+  fwLastBurst = 0;
+  cancelAnimationFrame(fwRaf);
+  fwRaf = requestAnimationFrame(fwLoop);
+}
+
+function closeCelebration(){
+  const cel = $('#celebration');
+  cel.classList.remove('show');
+  cel.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  cancelAnimationFrame(fwRaf);
+  fwParticles = [];
+  fwConfetti = [];
+  fwCtx.clearRect(0, 0, fwW, fwH);
+}
+
+/* ================= СОБЫТИЯ ================= */
+$('#checkBtn').addEventListener('click', checkCurrent);
+$('#closeTaskBtn').addEventListener('click', closeTask);
+$('#modalX').addEventListener('click', closeTask);
+$('#closeCelebration').addEventListener('click', closeCelebration);
+
+$('#hintBtn').addEventListener('mouseenter', () => {
+  if(!currentTask || state.solved[currentTask.id]) return;
+  hintUsed = true;
+  updatePointsPill();
+});
+$('#hintBtn').addEventListener('click', () => {
+  if(!currentTask || state.solved[currentTask.id]) return;
+  hintUsed = true;
+  $('#hintWrap').classList.toggle('pinned');
+  updatePointsPill();
+});
+
+$('#taskModal').addEventListener('click', e => {
+  if(e.target.id === 'taskModal') closeTask();
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if($('#celebration').classList.contains('show')) closeCelebration();
+    else if($('#taskModal').classList.contains('show')) closeTask();
+  }
+  if(e.key === 'Enter' && $('#taskModal').classList.contains('show')){
+    if(document.activeElement && document.activeElement.id === 'answerInput'){
+      e.preventDefault();
+      checkCurrent();
+    }
+  }
+});
+
+$('#resetBtn').addEventListener('click', () => {
+  if(!confirm('Сбросить весь прогресс? Все решённые задачи и баллы будут удалены.')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  save();
+  closeTask();
+  closeCelebration();
+  updateUI();
+  toast('Прогресс сброшен — можно начинать заново');
+});
+
+window.addEventListener('resize', () => {
+  if($('#celebration').classList.contains('show')) resizeFw();
+});
+
+/* ================= СТАРТ ================= */
+buildTree();
+buildGarland();
+buildOrnaments();
+buildSnow();
+buildCandles();
+updateUI();
+</script>
+</body>
+</html>
